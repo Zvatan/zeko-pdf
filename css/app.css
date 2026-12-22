@@ -164,6 +164,7 @@ svg.ic.l { width: 30px; height: 30px; }
 .home-head { display: flex; align-items: center; gap: 10px; padding: 14px 0 6px; }
 .home-head img { width: 34px; height: 34px; border-radius: 8px; }
 .home-head h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.3px; flex: 1; }
+.engine-note .menu .mi { min-height: 44px; font-size: 14.5px; }
 .engine-note { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 6px 0 0; border-radius: 12px;
   background: var(--surface); color: var(--text-2); font-size: 13px; border: 0.5px solid var(--hair); }
 .engine-note .bar-track { flex: 1; height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }

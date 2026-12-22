@@ -34,7 +34,16 @@ class App {
     this.root.append(this.home.el);
     this.home.refresh();
     this.swReady = this.registerSW();
-    this.bootEngine();
+    // iPhone'da Safari sekmesinde (ana ekrandan değil) açıldıysa önce kurulum adımları gösterilir;
+    // motor (yaklaşık 42 MB) ana ekran uygulamasında indirilsin diye kendiliğinden başlatılmaz.
+    if (navigator.standalone === false && !store.getSettings().useInBrowser) {
+      this.home.showInstallGuide(() => {
+        store.saveSettings({ useInBrowser: true });
+        this.bootEngine();
+      });
+    } else {
+      this.bootEngine();
+    }
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") topLayer()?.close?.();
     });

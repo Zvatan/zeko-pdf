@@ -6,10 +6,10 @@ kullanılan sürümü.
 **Uygulama:** https://zvatan.github.io/zeko-pdf/
 
 ## iPhone'a kurma
-1. Yukarıdaki adresi **Safari**'de açın. İlk açılışta PDF motoru indirilir (yaklaşık 42 MB, bir kez);
-   Wi-Fi önerilir.
+1. Yukarıdaki adresi **Safari**'de açın.
 2. Alttaki **Paylaş** düğmesine dokunun, **Ana Ekrana Ekle**'yi seçin.
-3. Ana ekrandaki **Zeko PDF** simgesinden açın. İlk kurulumdan sonra internetsiz çalışır.
+3. Ana ekrandaki **Zeko PDF** simgesinden açın. İlk açılışta PDF motoru indirilir (yaklaşık 42 MB, bir kez;
+   Wi-Fi önerilir). Sonra internetsiz çalışır.
 
 ## Gizlilik
 PDF'ler telefonda işlenir ve yalnızca telefonda saklanır; hiçbir dosya bir sunucuya gönderilmez.

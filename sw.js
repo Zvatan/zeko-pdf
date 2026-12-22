@@ -1,6 +1,6 @@
 // Çevrimdışı çalışma: uygulama dosyaları sürüme bağlı önbellekte, büyük motor dosyaları ayrı ve kalıcı
 // önbellekte tutulur (uygulama güncellendiğinde motor yeniden indirilmez). Derleme betiği yer tutucuları doldurur.
-const BUILD = "8288f75f90";
+const BUILD = "c0fcf5ce7b";
 const VENDOR = "aa3accc4cb";
 const APP_FILES = ["./","css/app.css","fonts/index.json","icons/apple-touch-icon.png","icons/favicon.png","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/logo.png","index.html","js/app.js","js/convert.js","js/docview.js","js/editor.js","js/engine-worker.js","js/engine.js","js/extras.js","js/forms.js","js/home.js","js/icons.js","js/images.js","js/ocr.js","js/pages.js","js/search.js","js/share.js","js/signature.js","js/store.js","js/tools.js","js/ui.js","js/viewer.js","manifest.webmanifest","py/zeko.zip","js/build-info.js"];
 const CORE_VENDOR = ["vendor/pyodide/pyodide.mjs","vendor/pyodide/pyodide.asm.js","vendor/pyodide/pyodide.asm.wasm","vendor/pyodide/python_stdlib.zip","vendor/pyodide/pyodide-lock.json","vendor/wheels/pymupdf-1.28.2-cp313-abi3-pyemscripten_2025_0_wasm32.whl","vendor/wheels/fonttools-4.56.0-py3-none-any.whl","vendor/wheels/openpyxl-3.1.5-py2.py3-none-any.whl","vendor/wheels/et_xmlfile-2.0.0-py3-none-any.whl"];

@@ -38,6 +38,24 @@ export class Home {
     if (files.length) this.app.openFile(files[0]);
   }
 
+  /** iPhone Safari sekmesinde: önce ana ekrana ekleme adımları (ana ekran uygulamasının depolaması Safari'den
+   * ayrıdır; motor Safari'de indirilirse ana ekrandan açınca yeniden iner). */
+  showInstallGuide(onContinue) {
+    const step = (n, text, ic) => h("div", { class: "mi" }, h("b", { style: { width: "22px", color: "var(--accent)" } }, n),
+      h("span", { class: "mi-text" }, text), ic ? icon(ic) : null);
+    this.status.classList.remove("hidden");
+    this.status.style.display = "block";
+    this.status.replaceChildren(
+      h("b", { style: { color: "var(--text)", fontSize: "15px" } }, "Uygulama olarak kurun"),
+      h("p", { class: "small", style: { margin: "4px 0 8px" } }, "Zeko PDF'i ana ekrandan açtığınızda tam ekran ve internetsiz çalışır."),
+      h("div", { class: "menu", style: { marginBottom: "8px" } },
+        step("1", "Safari'nin alt çubuğundaki Paylaş düğmesine dokunun", "exportVariant"),
+        step("2", "“Ana Ekrana Ekle”yi seçin, sonra “Ekle”", "plus"),
+        step("3", "Ana ekrandaki Zeko PDF simgesinden açın", null)),
+      h("button", { class: "btn ghost", style: { minHeight: "36px", padding: "0 4px" }, onclick: () => { this.status.style.display = ""; onContinue(); } },
+        "Kurmadan, tarayıcıda kullan"));
+  }
+
   setEngineStatus(phase, firstRun) {
     if (phase === "ready" || phase === "error-hidden") {
       this.status.classList.add("hidden");
