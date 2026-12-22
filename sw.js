@@ -1,0 +1,77 @@
+// Çevrimdışı çalışma: uygulama dosyaları sürüme bağlı önbellekte, büyük motor dosyaları ayrı ve kalıcı
+// önbellekte tutulur (uygulama güncellendiğinde motor yeniden indirilmez). Derleme betiği yer tutucuları doldurur.
+const BUILD = "8288f75f90";
+const VENDOR = "aa3accc4cb";
+const APP_FILES = ["./","css/app.css","fonts/index.json","icons/apple-touch-icon.png","icons/favicon.png","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/logo.png","index.html","js/app.js","js/convert.js","js/docview.js","js/editor.js","js/engine-worker.js","js/engine.js","js/extras.js","js/forms.js","js/home.js","js/icons.js","js/images.js","js/ocr.js","js/pages.js","js/search.js","js/share.js","js/signature.js","js/store.js","js/tools.js","js/ui.js","js/viewer.js","manifest.webmanifest","py/zeko.zip","js/build-info.js"];
+const CORE_VENDOR = ["vendor/pyodide/pyodide.mjs","vendor/pyodide/pyodide.asm.js","vendor/pyodide/pyodide.asm.wasm","vendor/pyodide/python_stdlib.zip","vendor/pyodide/pyodide-lock.json","vendor/wheels/pymupdf-1.28.2-cp313-abi3-pyemscripten_2025_0_wasm32.whl","vendor/wheels/fonttools-4.56.0-py3-none-any.whl","vendor/wheels/openpyxl-3.1.5-py2.py3-none-any.whl","vendor/wheels/et_xmlfile-2.0.0-py3-none-any.whl"];
+const APP_CACHE = `zeko-app-${BUILD}`;
+const VENDOR_CACHE = `zeko-vendor-${VENDOR}`;
+
+const scope = new URL(self.registration.scope);
+const abs = (p) => new URL(p, scope).href;
+void CORE_VENDOR;
+const isVendor = (path) => path.startsWith("vendor/") || (path.startsWith("fonts/") && !path.endsWith("index.json"));
+
+async function addMissing(cache, urls) {
+  for (let k = 0; k < urls.length; k += 6) {
+    await Promise.all(urls.slice(k, k + 6).map(async (u) => {
+      if (await cache.match(u)) return;
+      const r = await fetch(u, { cache: "no-cache" });
+      if (!r.ok) throw new Error(`${u}: ${r.status}`);
+      await cache.put(u, r);
+    }));
+  }
+}
+
+// Kurulumda yalnızca küçük uygulama dosyaları indirilir. Büyük motor dosyaları (CORE_VENDOR) sayfa bu
+// service worker'ın denetimine girdikten sonra motor açılırken bir kez indirilip önbelleğe yazılır
+// (ilk açılışta aynı dosyaların iki kez inmemesi için).
+self.addEventListener("install", (e) => {
+  e.waitUntil((async () => {
+    await addMissing(await caches.open(APP_CACHE), APP_FILES.map(abs));
+  })());
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) {
+      if (k.startsWith("zeko-") && k !== APP_CACHE && k !== VENDOR_CACHE) await caches.delete(k);
+    }
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("message", (e) => {
+  if (e.data?.type === "SKIP_WAITING") self.skipWaiting();
+});
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const u = new URL(req.url);
+  if (u.origin !== scope.origin || !u.href.startsWith(scope.href)) return;
+  const path = u.pathname.slice(scope.pathname.length);
+  const key = abs(path || "./");
+  if (req.mode === "navigate") {
+    e.respondWith((async () => {
+      const c = await caches.open(APP_CACHE);
+      return (await c.match(abs("./"))) || (await c.match(abs("index.html"))) || fetch(req);
+    })());
+    return;
+  }
+  e.respondWith((async () => {
+    const name = isVendor(path) ? VENDOR_CACHE : APP_CACHE;
+    const c = await caches.open(name);
+    const hit = await c.match(key);
+    if (hit) return hit;
+    try {
+      const r = await fetch(req);
+      if (r.ok && (isVendor(path) || APP_FILES.includes(path))) await c.put(key, r.clone());
+      return r;
+    } catch (err) {
+      const any = await caches.match(key);
+      if (any) return any;
+      throw err;
+    }
+  })());
+});

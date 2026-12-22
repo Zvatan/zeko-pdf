@@ -1,0 +1,40 @@
+Zeko PDF - Kullanılan bileşenler ve lisansları
+================================================
+
+Zeko PDF, tamamen açık kaynak bileşenlerle yazılmıştır. Hiçbir ticari (Adobe vb.)
+yazılımın kodunu ya da kütüphanesini içermez; kurum içinde lisans bedeli
+gerektirmeden kullanılabilir.
+
+Bileşen                       Lisans                    Kaynak
+---------------------------   -----------------------   ------------------------------------------
+MuPDF / PyMuPDF               GNU AGPL v3               https://github.com/pymupdf/PyMuPDF
+Qt 6 / PySide6                GNU LGPL v3               https://www.qt.io/qt-for-python
+pikepdf                       MPL 2.0                   https://github.com/pikepdf/pikepdf
+QPDF                          Apache 2.0                https://github.com/qpdf/qpdf
+Tesseract OCR + dil verileri  Apache 2.0                https://github.com/tesseract-ocr
+pdf2docx                      MIT                       https://github.com/ArtifexSoftware/pdf2docx
+python-docx                   MIT                       https://github.com/python-openxml/python-docx
+openpyxl + et_xmlfile         MIT                       https://foss.heptapod.net/openpyxl/openpyxl
+fontTools                     MIT                       https://github.com/fonttools/fonttools
+OpenCV (headless)             Apache 2.0                https://opencv.org
+NumPy                         BSD                       https://numpy.org
+Pillow                        MIT-CMU (HPND)            https://python-pillow.org
+QtAwesome                     MIT                       https://github.com/spyder-ide/qtawesome
+Material Design Icons         Apache 2.0                https://pictogrammers.com
+pywin32                       PSF                       https://github.com/mhammond/pywin32
+psutil                        BSD                       https://github.com/giampaolo/psutil
+Python                        PSF                       https://www.python.org
+
+AGPL hakkında not
+-----------------
+PyMuPDF/MuPDF AGPL v3 lisanslıdır. Programı kurum içinde kullanmak herhangi bir
+yükümlülük doğurmaz. Programı kurum DIŞINDAKİ kişilere dağıtırsanız (ya da ağ
+üzerinden hizmet olarak sunarsanız) kaynak kodunu da AGPL v3 ile paylaşmanız
+gerekir. Uygulamanın tüm kaynak kodu "zeko pdf" klasöründe bulunmaktadır.
+
+Yazı tipleri
+------------
+Metin düzenlerken kullanılan yazı tipleri bilgisayarınızda yüklü olan Windows
+yazı tipleridir (Arial, Calibri, Times New Roman vb.). Bu yazı tiplerinin PDF'e
+gömülmesine yazı tipi lisansları izin verir; Word'ün PDF kaydederken yaptığı
+işlemle aynıdır.
