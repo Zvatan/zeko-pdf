@@ -1,6 +1,6 @@
 // Çevrimdışı çalışma: uygulama dosyaları sürüme bağlı önbellekte, büyük motor dosyaları ayrı ve kalıcı
 // önbellekte tutulur (uygulama güncellendiğinde motor yeniden indirilmez). Derleme betiği yer tutucuları doldurur.
-const BUILD = "75ff17e0d6";
+const BUILD = "712c06125a";
 const VENDOR = "aa3accc4cb";
 const APP_FILES = ["./","css/app.css","fonts/index.json","icons/apple-touch-icon.png","icons/favicon.png","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/logo.png","index.html","js/app.js","js/convert.js","js/docview.js","js/editor.js","js/engine-worker.js","js/engine.js","js/extras.js","js/forms.js","js/home.js","js/icons.js","js/images.js","js/ocr.js","js/pages.js","js/scan/core/detect.js","js/scan/core/filters.js","js/scan/core/geometry.js","js/scan/core/imageops.js","js/scan/core/pdf.js","js/scan/core/session.js","js/scan/crop-view.js","js/scan/drafts.js","js/scan/image-io.js","js/scan/reorder.js","js/scan/scan-engine.js","js/scan/scanner.js","js/scan/worker.js","js/search.js","js/share.js","js/signature.js","js/store.js","js/tools.js","js/ui.js","js/viewer.js","manifest.webmanifest","py/zeko.zip","js/build-info.js"];
 const CORE_VENDOR = ["vendor/pyodide/pyodide.mjs","vendor/pyodide/pyodide.asm.js","vendor/pyodide/pyodide.asm.wasm","vendor/pyodide/python_stdlib.zip","vendor/pyodide/pyodide-lock.json","vendor/wheels/pymupdf-1.28.2-cp313-abi3-pyemscripten_2025_0_wasm32.whl","vendor/wheels/fonttools-4.56.0-py3-none-any.whl","vendor/wheels/openpyxl-3.1.5-py2.py3-none-any.whl","vendor/wheels/et_xmlfile-2.0.0-py3-none-any.whl"];
@@ -42,10 +42,12 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
     // Eski sürüm önbelleklerini silmek yalnızca temizliktir; takılırsa etkinleşmeyi (ve sayfa açılışını) bekletmez,
-    // kalanlar bir sonraki etkinleşmede silinir.
+    // kalanlar bir sonraki etkinleşmede silinir. Aynı adresteki (zvatan.github.io) başka uygulamaların önbellekleri
+    // (ör. Zeko Tara "zeko-tara-…", zekofoto "zeko-foto-…") ortak depoda durur: yalnızca kendi önbelleklerimiz silinir.
+    const ours = (k) => k.startsWith("zeko-app-") || k.startsWith("zeko-vendor-");
     const cleanup = (async () => {
       for (const k of await caches.keys()) {
-        if (k.startsWith("zeko-") && k !== APP_CACHE && k !== VENDOR_CACHE) await caches.delete(k);
+        if (ours(k) && k !== APP_CACHE && k !== VENDOR_CACHE) await caches.delete(k);
       }
     })().catch(() => {});
     await Promise.race([cleanup, sleep(3000)]);

@@ -1,6 +1,6 @@
 # Zeko PDF – Telefon Sürümü (Geliştirici Notları)
 
-iPhone'da Safari'den **Ana Ekrana Ekle** ile uygulama gibi kullanılan sürüm (PWA). Sürüm **1.1.1**
+iPhone'da Safari'den **Ana Ekrana Ekle** ile uygulama gibi kullanılan sürüm (PWA). Sürüm **1.1.2**
 (23.12.2026). Kullanıcı kılavuzu: `KULLANIM.md`. Yayın: https://zvatan.github.io/zeko-pdf/
 (depo: https://github.com/Zvatan/zeko-pdf).
 
@@ -14,6 +14,11 @@ Sürümler:
   - Önbellekten okuma süreyle sınırlı (gezinmede 2,5 sn). Süre dolarsa dosya ağdan alınır.
   - Ağdan gelen yanıt hemen verilir; önbelleğe yazma arka planda sürer.
   - Eski önbellekleri silme, etkinleşmeyi en fazla 3 sn bekletir.
+- **1.1.2** (23.12.2026): Service worker yalnızca kendi önbelleklerini siler (`zeko-app-*`, `zeko-vendor-*`).
+  Önceden "zeko-" ile başlayan her önbelleği siliyordu; aynı adresteki Zeko Tara (`zeko-tara-*`) ve zekofoto
+  (`zeko-foto-*`) önbellekleri de gidiyordu.
+  - Dikkat: zvatan.github.io altındaki uygulamalar CacheStorage'ı, IndexedDB'yi ve depolama kotasını paylaşır.
+  - Zeko Tara ve zekofoto etkinleşince kendileri dışındaki bütün önbellekleri siliyor (Zeko PDF'inkiler dahil).
 
 ## Mimari
 - **Çekirdek:** Masaüstünün `zekopdf/core` modülleri hiç değiştirilmeden tarayıcıda çalışır:
