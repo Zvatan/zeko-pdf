@@ -1,6 +1,6 @@
 # Zeko PDF – Telefon Sürümü (Geliştirici Notları)
 
-iPhone'da Safari'den **Ana Ekrana Ekle** ile uygulama gibi kullanılan sürüm (PWA). Sürüm **1.1.0**
+iPhone'da Safari'den **Ana Ekrana Ekle** ile uygulama gibi kullanılan sürüm (PWA). Sürüm **1.1.1**
 (23.12.2026). Kullanıcı kılavuzu: `KULLANIM.md`. Yayın: https://zvatan.github.io/zeko-pdf/
 (depo: https://github.com/Zvatan/zeko-pdf).
 
@@ -9,6 +9,11 @@ Sürümler:
 - **1.1.0** (23.12.2026): **Belge tara** eklendi. Zeko Tara iPhone tarayıcısı taşındı
   (kaynak: `OneDriveDesktopprojelerzeko_pdf_scanner`). Ana ekran kartı ve **Sayfalar > Ekle > Belge tara**.
   Sihirli yoğunluk ölçeği yumuşatıldı (aşağıda).
+- **1.1.1** (23.12.2026): Daha önce siteyi açmış tarayıcılarda Safari/PC sekmesinin "yükleniyor"da asılı kalması
+  bildirildi. Gizli pencerede açılıyordu; yerelde yeniden üretilemedi. Service worker sağlamlaştırıldı:
+  - Önbellekten okuma süreyle sınırlı (gezinmede 2,5 sn). Süre dolarsa dosya ağdan alınır.
+  - Ağdan gelen yanıt hemen verilir; önbelleğe yazma arka planda sürer.
+  - Eski önbellekleri silme, etkinleşmeyi en fazla 3 sn bekletir.
 
 ## Mimari
 - **Çekirdek:** Masaüstünün `zekopdf/core` modülleri hiç değiştirilmeden tarayıcıda çalışır:
