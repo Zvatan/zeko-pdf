@@ -1,8 +1,14 @@
 # Zeko PDF – Telefon Sürümü (Geliştirici Notları)
 
-iPhone'da Safari'den **Ana Ekrana Ekle** ile uygulama gibi kullanılan sürüm (PWA). Sürüm **1.0.0**
-(22.12.2026). Kullanıcı kılavuzu: `KULLANIM.md`. Yayın: https://zvatan.github.io/zeko-pdf/
+iPhone'da Safari'den **Ana Ekrana Ekle** ile uygulama gibi kullanılan sürüm (PWA). Sürüm **1.1.0**
+(23.12.2026). Kullanıcı kılavuzu: `KULLANIM.md`. Yayın: https://zvatan.github.io/zeko-pdf/
 (depo: https://github.com/Zvatan/zeko-pdf).
+
+Sürümler:
+- **1.0.0** (22.12.2026): ilk sürüm.
+- **1.1.0** (23.12.2026): **Belge tara** eklendi. Zeko Tara iPhone tarayıcısı taşındı
+  (kaynak: `OneDriveDesktopprojelerzeko_pdf_scanner`). Ana ekran kartı ve **Sayfalar > Ekle > Belge tara**.
+  Sihirli yoğunluk ölçeği yumuşatıldı (aşağıda).
 
 ## Mimari
 - **Çekirdek:** Masaüstünün `zekopdf/core` modülleri hiç değiştirilmeden tarayıcıda çalışır:
@@ -31,6 +37,25 @@ iPhone'da Safari'den **Ana Ekrana Ekle** ile uygulama gibi kullanılan sürüm (
     yeniden kurulur.
   - `docview.js` (belge ekranı, otomatik kayıt), `home.js`, `pages.js`, `convert.js`, `extras.js`,
     `signature.js`, `search.js`, `forms.js`, `ocr.js`, `share.js`, `store.js` (IndexedDB), `ui.js`.
+- **Belge tarama (`web/js/scan`):** Zeko Tara'dan taşındı; PDF motorundan bağımsız, düz JavaScript.
+  - `core/`: DOM kullanmaz, Node'da test edilir. İçinde `detect.js` (köşe algılama: kenar haritası + kutup duyarlı
+    Hough + dörtgen puanlama), `geometry.js`, `imageops.js` (perspektif düzeltme, alan ortalamalı küçültme),
+    `filters.js` (kağıt arka planı tahmini ve görünümler), `session.js` ve `pdf.js` var. `pdf.js` JPEG'leri
+    yeniden sıkıştırmadan gömen küçük PDF yazıcıdır.
+  - `scan-engine.js` + `worker.js`: modül Web Worker'ı. Tarama ekranı açılınca başlar, kapanınca durdurulur.
+    Worker açılmazsa aynı kod ana iş parçacığında çalışır.
+  - `scanner.js`: ekranlar ve akış. Kırp → Görünüm → Sayfalar → PDF.
+    - Yeni PDF `app.openNewPdf` ile açılır.
+    - Belgeye ekleme `pages_insert_file` ile yapılır.
+    - Sayfa boyutu Otomatik ya da A4 olabilir. Otomatik'te uzun kenar A4 boyundadır.
+  - `drafts.js`: taslak sayfalar ayrı IndexedDB'de (`zeko-pdf-tarama`) tutulur. Taslaklar `yeni` ve `ekle`'dir.
+    Kaynak fotoğraf yeniden kırpma için saklanır. PDF oluşunca taslak silinir.
+  - `crop-view.js` (tutamaçlar, büyüteç, geçerlilik), `reorder.js` (basılı tutup sıralama), `image-io.js`.
+  - Tercihler `store` ayarlarındadır: `scanFilter`, `scanStrength`, `scanPageSize`.
+  - **Sihirli yoğunluğu (2026-12-23):** Kullanıcıya göre varsayılan 60, 100'ün olması gereken kadar sertti.
+    Renkli damga lacivert-siyaha, gri zeminler beyaza dönüyordu. Ölçek yumuşatıldı: yeni 100 = eski 60, yeni
+    varsayılan 50 = eski 30.
+  - Algoritma ayrıntıları ve ayar noktaları Zeko Tara'nın `GELISTIRME.md`'sindedir (§5).
 - **OCR:** PyMuPDF'in tarayıcı derlemesinde Tesseract yok ("No OCR support in this build"). Yerine
   tesseract.js 7 (simd-lstm çekirdeği) ve masaüstüyle aynı tessdata (gzip) kullanılır.
   - Sayfa resmi motorda çizilir, tanınır.
@@ -80,6 +105,13 @@ node mobil/build.mjs        # -> %LOCALAPPDATA%\ZekoPDF-dev\mobil-site (git depo
   | ui | Menüler ve tercihler |
 
   Diğer test betikleri: `t_offline.mjs` (çevrimdışı açılış) ve `t_perf.mjs` (105 sayfalık PDF).
+  - **Belge tarama:**
+    - `t_scan.mjs [webkit|chromium]` uçtan uca dener. Kapsam: 2 fotoğraf, köşe algılama doğruluğu, köşe sürükleme
+      ve büyüteç, Tümü/Otomatik, yoğunluk, görünümler, döndürme, sıralama, düzenleme, kırpmada vazgeçme,
+      yeniden yüklemeden sonra taslaktan devam, A4 PDF, Sayfalar > Ekle > Belge tara.
+    - `t_scan_offline.mjs` çevrimdışı taramayı dener.
+    - Çekirdek testi: `node mobil/tests/scan/run.mjs <çıktı-klasörü>`. 40 sentetik fotoğrafta algılama yapar,
+      filtre çıktılarını PNG olarak yazar. Başarı 37/40'tır; Zeko Tara'yla aynıdır.
   Ekran görüntüleri `SHOTS` klasörüne yazılır. Playwright tarayıcıları
   `PLAYWRIGHT_BROWSERS_PATH=%LOCALAPPDATA%\ZekoPDF-dev\ms-playwright`.
 - Yayın: `mobil-site` içinde `git add -A; git commit; git push`. GitHub Pages `main` dalının kökünden
@@ -105,6 +137,14 @@ node mobil/build.mjs        # -> %LOCALAPPDATA%\ZekoPDF-dev\mobil-site (git depo
 - **Tutamaçlar:** Tutamaç dokunma payı nesnenin boyutuyla sınırlıdır (`nearestHandle`); küçük şeklin
   ortası taşıma yapar, boyutlandırmaz.
 - **İşaretleme aracı:** Sayfa metni gelmeden sürükleme bitebilir; `up` metin sözünü bekler.
+- **Tarayıcı (Zeko Tara'dan gelen kurallar):**
+  - Fotoğraf `<img>` ile çözülüp kanvasa çizilir, böylece EXIF yönünü Safari uygular. `createImageBitmap`
+    kullanılmaz.
+  - Kanvas sınırı: uzun kenar 4096, toplam 16 MP. İşi biten kanvas `releaseCanvas` ile bırakılır.
+  - Worker'a aktarılan tampon ancak ping doğrulamasından sonra gönderilir.
+  - Ekranlar `visibility` ile gizlenir; kırpma görünümü gizliyken de ölçülebilmelidir.
+  - Kamera/Fotoğraflar seçici, menü öğesinin `onClick`'inde dokunma anında açılır.
+  - Gerçek iPhone'da bellek davranışı denenemedi; PDF motoru ve 12 MP fotoğraf aynı anda bellektedir.
 - **Uzun işler:** Ayrı Pyodide örneğinde çalışır (açılışı ~2 sn). PDF→Word için numpy, OpenCV, lxml,
   python-docx ve pdf2docx yüklenir; ilk kullanımda ~16 MB.
 

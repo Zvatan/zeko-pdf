@@ -9,6 +9,7 @@ import { convert } from "./convert.js";
 import { extras } from "./extras.js";
 import { pages } from "./pages.js";
 import { signatures } from "./signature.js";
+import { scanner } from "./scan/scanner.js";
 import { isImageFile, isPdfFile } from "./images.js";
 import { safeName } from "./share.js";
 
@@ -20,6 +21,7 @@ class App {
     this.extras = extras;
     this.pages = pages;
     this.signatures = signatures;
+    this.scanner = scanner;
     this.doc = null;
     this.fontFamilies = ["Liberation Sans", "Liberation Serif", "Liberation Mono", "Carlito", "Caladea"];
     this.fonts = {
@@ -162,6 +164,23 @@ class App {
     } finally {
       p.close();
     }
+  }
+
+  /** Uygulamada üretilen yeni PDF'i (belge tarama) motorda açar, telefona kaydeder ve gösterir. */
+  async openNewPdf(data, name) {
+    const rec = { id: store.uid(), name: safeName(name), size: data.byteLength, created: Date.now(), opened: Date.now(), updated: Date.now(),
+      modified: true };
+    const info = await this._open(data, rec.name, true);
+    if (!info) return false;
+    rec.pageCount = info.page_count;
+    try {
+      await store.putDoc(rec, data);
+      store.askPersist();
+    } catch (e) {
+      toast("Belge telefona kaydedilemedi (depolama dolu olabilir); yine de açılıyor.", 4000);
+    }
+    await this.showDoc(rec, info);
+    return true;
   }
 
   /** Motorda zaten açılmış yeni belgeyi (birleştirme, resimlerden PDF) kayda alır ve gösterir. */

@@ -262,8 +262,10 @@ class PageManager {
       { label: "Boş sayfa", icon: "fileDocumentOutline", value: "blank" },
       { label: "PDF'ten sayfa", icon: "filePdfBox", value: "pdf" },
       { label: "Fotoğraf / resim", icon: "imageMultipleOutline", value: "image" },
+      { label: "Belge tara", sub: "Kamerayla ya da fotoğraftan; köşeler düzeltilir", icon: "documentScan", value: "scan" },
     ]);
     if (!c) return;
+    if (c === "scan") return this.ds.app.scanner.insert(this.ds.app, this.ds, after, () => this.toggleSelect(false));
     if (c === "blank") {
       if (await this.ds.edit("pages_insert_blank", { at: after })) toast("Boş sayfa eklendi.");
       return;

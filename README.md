@@ -18,11 +18,14 @@ PDF'ler telefonda işlenir ve yalnızca telefonda saklanır; hiçbir dosya bir s
 Görüntüleme, arama, bul ve değiştir, mevcut metni düzenleme, metin/resim/imza ekleme, yorumlar
 (vurgu, altını/üstünü çizme, not, kalem, şekiller), form doldurma, karartma, kırpma, sayfa işlemleri
 (döndür, sil, sırala, çoğalt, ayır, böl, birleştir, ekle), sayfa numarası, filigran, parola ve güvenlik,
-PDF'ten Word / Excel / resim / metin, resimlerden PDF, metin tanıma (OCR), sıkıştırma, PDF karşılaştırma.
+PDF'ten Word / Excel / resim / metin, resimlerden PDF, metin tanıma (OCR), sıkıştırma, PDF karşılaştırma,
+belge tarama: kamerayla ya da fotoğraftan; otomatik köşe bulma, perspektif düzeltme, Sihirli, Renkli, Gri ve
+Siyah-beyaz görünümler.
 
 ## Teknik
 Masaüstü Zeko PDF'in Python çekirdeği (`zekopdf/core`) tarayıcıda Pyodide + PyMuPDF (WebAssembly)
-üzerinde çalışır; arayüz bu depodaki HTML/JS/CSS'tir. Python kaynakları `py/zeko.zip` içindedir,
+üzerinde çalışır; arayüz bu depodaki HTML/JS/CSS'tir. Belge tarayıcının görüntü işlemesi düz JavaScript'tir
+(`js/scan`) ve ayrı bir Web Worker'da çalışır. Python kaynakları `py/zeko.zip` içindedir,
 derleme betikleri `kaynak/` klasöründedir.
 
 ## Lisans
