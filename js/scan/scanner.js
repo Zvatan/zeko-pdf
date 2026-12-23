@@ -141,7 +141,7 @@ class ScanScreen {
     this.previewRunning = false;
     this.previewAgain = false;
     this.views = { pages: this.buildPages(), crop: this.buildCrop(), filter: this.buildFilter() };
-    this.el = h("div", { class: "screen scan" }, Object.values(this.views));
+    this.el = h("div", { class: "screen scan rise" }, Object.values(this.views));
     app.root.append(this.el);
     this.cropView = new CropView(this.cropStage, { onInvalid: () => toast("Geçersiz seçim") });
     this.cropView.onChange((valid) => {

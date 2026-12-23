@@ -1,6 +1,6 @@
 # Zeko PDF – Telefon Sürümü (Geliştirici Notları)
 
-iPhone'da Safari'den **Ana Ekrana Ekle** ile uygulama gibi kullanılan sürüm (PWA). Sürüm **1.1.2**
+iPhone'da Safari'den **Ana Ekrana Ekle** ile uygulama gibi kullanılan sürüm (PWA). Sürüm **1.2.0**
 (23.12.2026). Kullanıcı kılavuzu: `KULLANIM.md`. Yayın: https://zvatan.github.io/zeko-pdf/
 (depo: https://github.com/Zvatan/zeko-pdf).
 
@@ -17,6 +17,19 @@ Sürümler:
 - **1.1.2** (23.12.2026): Service worker yalnızca kendi önbelleklerini siler (`zeko-app-*`, `zeko-vendor-*`).
   Önceden "zeko-" ile başlayan her önbelleği siliyordu; aynı adresteki Zeko Tara (`zeko-tara-*`) ve zekofoto
   (`zeko-foto-*`) önbellekleri de gidiyordu.
+- **1.2.0** (23.12.2026): Arayüz yenilendi; kullanıcının isteği "mobil UI/UX güzelleştir".
+  - Ana ekran: üstte iki büyük renkli eylem var (PDF aç, Belge tara). Araçlar renkli ikon karolu kartlar.
+  - Son dosyalar: gerçek ilk sayfa küçük resmi gösterilir, yoksa PDF simgesi. Küçük resim artık açılışta ve
+    kapanışta da üretilir; önceden yalnızca düzenlenip otomatik kaydedilen belgede üretiliyordu.
+  - Daha anlaşılır boş durum; kilit simgeli gizlilik notu.
+  - Belge ekranı: etkin sekmenin arkasında vurgu var. Araç ipucu alttaki iki satırlık yazı yerine sayfanın
+    altında yüzen ve 4,5 sn'de solan bir baloncuk; belgeye daha çok yer kalır.
+  - Sayfa yöneticisi: iki sütun, daha büyük küçük resimler (360 px).
+  - Geçişler: belge sağdan kayarak açılır ve kapanır; sayfa yöneticisi ve tarama ekranı aşağıdan yükselir.
+    Hareketi azalt ayarına uyulur.
+  - Araç karosu renkleri `color-mix(currentColor)` ile açık ve koyu temaya uyar.
+  - Testlerin dayandığı seçiciler korunur: `.open-card`, `.card.<ad>`, `.list .row`, `.tab`, `.tool[data-tool]`,
+    `.pm-item`.
   - Dikkat: zvatan.github.io altındaki uygulamalar CacheStorage'ı, IndexedDB'yi ve depolama kotasını paylaşır.
   - Zeko Tara ve zekofoto etkinleşince kendileri dışındaki bütün önbellekleri siliyor (Zeko PDF'inkiler dahil).
 

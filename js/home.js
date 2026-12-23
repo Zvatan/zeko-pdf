@@ -13,24 +13,29 @@ export class Home {
     this.app = app;
     this.status = h("div", { class: "engine-note hidden" });
     this.list = h("div");
-    const card = (cls, ic, label, fn) => h("button", { class: `card ${cls}`, onclick: fn }, icon(ic), h("b", {}, label));
+    // Üstte iki büyük eylem (PDF aç, Belge tara), altında renkli ikon karolu araç kartları
+    const hero = (cls, ic, label, sub, fn) => h("button", { class: `${cls} hero`, onclick: fn },
+      h("span", { class: "hero-ic" }, icon(ic)), h("b", {}, label), h("span", { class: "hero-sub" }, sub));
+    const card = (cls, ic, label, fn) => h("button", { class: `card ${cls}`, onclick: fn }, h("span", { class: "tile" }, icon(ic)), h("b", {}, label));
     this.el = h("div", { class: "screen" },
       h("div", { class: "home-scroll" },
         h("div", { class: "home-head" }, h("img", { src: "icons/logo.png", alt: "" }), h("h1", {}, "Zeko PDF"),
           iconBtn("cog", "Tercihler", () => this.settings())),
         this.status,
-        h("button", { class: "open-card", onclick: () => this.openPicker() }, icon("folderOpenOutline"),
-          h("div", {}, h("b", {}, "PDF aç"), h("span", {}, "Dosyalar, iCloud Drive, e-posta ekleri"))),
+        h("div", { class: "hero-row" },
+          hero("open-card", "folderOpenOutline", "PDF aç", "Dosyalar, iCloud Drive", () => this.openPicker()),
+          hero("card scan", "documentScan", "Belge tara", "Kamera ya da fotoğraf", () => app.scanner.start(app))),
+        h("div", { class: "section-title" }, "Araçlar"),
         h("div", { class: "cards" },
-          card("scan", "documentScan", "Belge tara", () => app.scanner.start(app)),
           card("images", "imageMultipleOutline", "Resimlerden PDF", () => app.convert.imagesToPdf(app)),
           card("merge", "callMerge", "PDF birleştir", () => app.convert.merge(app)),
           card("word", "fileWordOutline", "PDF'ten Word", () => app.convert.wordFromFile()),
           card("excel", "fileExcelOutline", "PDF'ten Excel", () => app.convert.excelFromFile()),
-          card("compare", "fileCompare", "PDF karşılaştır", () => app.convert.compare(null))),
+          card("compare wide", "fileCompare", "PDF karşılaştır", () => app.convert.compare(null))),
         h("div", { class: "section-title" }, h("span", { class: "grow" }, "Son dosyalar")),
         this.list,
-        h("div", { class: "home-foot" }, "Dosyalarınız yalnızca bu telefonda saklanır; hiçbir sunucuya gönderilmez.", h("br"),
+        h("div", { class: "home-foot" },
+          h("span", { class: "priv" }, icon("lockOutline", "xs"), "Dosyalarınız yalnızca bu telefonda saklanır; hiçbir sunucuya gönderilmez."), h("br"),
           h("a", { href: "#", onclick: (e) => { e.preventDefault(); this.about(); } }, `Zeko PDF ${VERSION} · Hakkında ve lisanslar`))));
   }
 
@@ -75,13 +80,15 @@ export class Home {
   async refresh() {
     const docs = await store.listDocs();
     if (!docs.length) {
-      this.list.replaceChildren(h("div", { class: "list" }, h("div", { class: "empty" }, "Henüz dosya açılmadı. “PDF aç” ile Dosyalar'dan bir PDF seçin.")));
+      this.list.replaceChildren(h("div", { class: "list" }, h("div", { class: "empty" }, icon("fileDocumentOutline"), h("b", {}, "Henüz belge yok"),
+        h("span", {}, "“PDF aç” ile telefonunuzdaki bir PDF'i açın ya da “Belge tara” ile kâğıt bir belgeyi tarayın."))));
       return;
     }
     this.list.replaceChildren(h("div", { class: "list" }, docs.map((d) => {
       const thumb = h("div", { class: "thumb" });
       const tu = store.thumbUrl(d);
       if (tu) thumb.style.backgroundImage = `url(${tu})`;
+      else thumb.append(icon("filePdfBox"));      // küçük resim henüz yok: PDF simgesi
       return h("div", { class: "row", onclick: () => this.app.openRecent(d) }, thumb,
         h("div", { class: "meta" }, h("b", {}, d.name),
           h("span", {}, `${fmtDate(d.updated || d.opened || d.created)} · ${humanSize(d.size)}`, d.modified ? h("span", { class: "badge" }, "Düzenlendi") : null)),

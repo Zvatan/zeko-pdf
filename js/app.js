@@ -196,6 +196,8 @@ class App {
     if (this.doc) await this.closeDoc(true);
     const ds = new DocScreen(this, rec, info);
     this.doc = ds;
+    ds.el.classList.add("enter");          // sağdan kayarak açılır
+    ds.el.addEventListener("animationend", () => ds.el.classList.remove("enter"), { once: true });
     this.root.append(ds.el);
     try {
       await ds.start();
@@ -212,9 +214,11 @@ class App {
     if (!ds) return;
     this.doc = null;
     await ds.close();
-    ds.el.remove();
     this.home.el.classList.remove("hidden");
-    await this.home.refresh();
+    const refreshed = this.home.refresh();
+    await slideOut(ds.el);
+    ds.el.remove();
+    await refreshed;
     if (!silent && ds.rec.modified) toast("Değişiklikler bu telefonda saklandı.", 2200);
     if (this._updateWaiting) this.offerUpdate();
   }
@@ -276,6 +280,17 @@ class App {
     h("button", { class: "x", onclick: () => bar.remove() }, "Sonra"));
     document.body.append(bar);
   }
+}
+
+/** Ekranı sağa kaydırarak kapatır; hareketi azalt ayarı açıksa hemen. */
+function slideOut(el) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
+  return new Promise((resolve) => {
+    el.classList.remove("enter");
+    el.classList.add("leave");
+    el.addEventListener("animationend", () => resolve(), { once: true });
+    setTimeout(resolve, 400);
+  });
 }
 
 const app = new App();

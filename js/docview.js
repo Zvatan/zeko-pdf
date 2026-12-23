@@ -52,14 +52,15 @@ export class DocScreen {
     this.banners = h("div");
     this.wrap = h("div", { class: "vw-wrap" });
     this.tray = h("div", { class: "tray hidden" });
-    this.hint = h("div", { class: "tool-hint hidden" });
+    // araç ipucu belgenin üstünde yüzer; birkaç saniye sonra ya da dokununca solar
+    this.hint = h("div", { class: "tool-hint hidden", onclick: () => this.hint.classList.add("fade") });
     this.tabs = {};
     const tab = (key, ic, label) => (this.tabs[key] = h("button", { class: "tab", onclick: () => this.tabClicked(key) }, icon(ic), label));
     this.tabbar = h("div", { class: "tabbar" },
       tab("annot", "commentTextOutline", "Yorum"), tab("edit", "squareEditOutline", "Düzenle"),
       tab("sign", "signatureFreehand", "İmza"), tab("pages", "fileMultipleOutline", "Sayfalar"),
       tab("tools", "dotsHorizontal", "Araçlar"));
-    this.dock = h("div", { class: "dock" }, this.tray, this.hint, this.tabbar);
+    this.dock = h("div", { class: "dock" }, this.tray, this.tabbar);
     this.el.append(this.topbar, this.banners, this.wrap, this.dock);
     this.viewer = new Viewer(this.wrap, {
       onTap: (hit, e) => this._tap(hit, e),
@@ -69,6 +70,7 @@ export class DocScreen {
       onVisible: (a, b) => this.select.visible(a, b),
     });
     this.viewer.onPillTap = () => this.goToPrompt();
+    this.wrap.append(this.hint);
     this._title();
     this._banners();
   }
@@ -102,6 +104,7 @@ export class DocScreen {
     this.viewer.fit = store.getSettings().zoom === "page" ? "page" : "width";
     this.viewer.setPages(this.pages);
     if (this.rec.lastPage) this.viewer.goToPage(this.rec.lastPage);
+    if (!this.rec.thumb) this._thumbLater();      // son dosyalar listesindeki küçük resim
     return st;
   }
 
@@ -245,14 +248,17 @@ export class DocScreen {
 
   _thumbLater() {
     clearTimeout(this._thTimer);
-    this._thTimer = setTimeout(async () => {
-      if (this.closed) return;
-      try {
-        const t = await engine.call("thumb", { pno: 0, size: 200, fmt: "jpg" });
-        this.rec.thumb = new Blob([t.data], { type: "image/jpeg" });
-        await store.updateDoc(this.rec.id, { thumb: this.rec.thumb });
-      } catch {}
-    }, 2500);
+    this._thPending = true;
+    this._thTimer = setTimeout(() => { if (!this.closed) this._makeThumb(); }, 2500);
+  }
+
+  async _makeThumb() {
+    this._thPending = false;
+    try {
+      const t = await engine.call("thumb", { pno: 0, size: 200, fmt: "jpg" });
+      this.rec.thumb = new Blob([t.data], { type: "image/jpeg" });
+      await store.updateDoc(this.rec.id, { thumb: this.rec.thumb });
+    } catch {}
   }
 
   // ================================================================ kaydet / paylaş
@@ -314,6 +320,11 @@ export class DocScreen {
     this.rec.lastPage = this.viewer.curPage;
     await this.flushAutosave();
     await store.updateDoc(this.rec.id, { lastPage: this.viewer.curPage, opened: Date.now() }).catch(() => {});
+    // bekleyen ya da hiç üretilmemiş küçük resim kapanmadan üretilir (listede ilk sayfa görünsün)
+    if (this._thPending || !this.rec.thumb) {
+      clearTimeout(this._thTimer);
+      await this._makeThumb();
+    }
     this.closed = true;
     this.unsub();
     document.removeEventListener("visibilitychange", this._onVis);
@@ -388,8 +399,11 @@ export class DocScreen {
 
   updateHint(text) {
     const t = text ?? this.tool?.hint ?? "";
+    clearTimeout(this._hintTimer);
     this.hint.textContent = t;
     this.hint.classList.toggle("hidden", !t);
+    this.hint.classList.remove("fade");
+    if (t) this._hintTimer = setTimeout(() => this.hint.classList.add("fade"), 4500);
   }
 
   updateStyleBtn() {

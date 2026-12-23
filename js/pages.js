@@ -6,7 +6,7 @@ import { parseRanges, rangesToPages } from "./extras.js";
 import { askPasswordIfNeeded } from "./convert.js";
 import { readImageFile, isImageFile, isPdfFile } from "./images.js";
 
-const THUMB = 260;
+const THUMB = 360;
 
 export const pages = {
   open(ds) {
@@ -26,7 +26,7 @@ class PageManager {
     this.top = h("div", { class: "bar" }, h("button", { class: "icon-btn", onclick: () => this.close() }, "Bitti"), this.title, this.selBtn);
     this.grid = h("div", { class: "pm-grid" });
     this.bottom = h("div", { class: "bar bottom", style: { justifyContent: "space-around" } });
-    this.el = h("div", { class: "screen", style: { zIndex: 40 } }, this.top, this.grid, this.bottom);
+    this.el = h("div", { class: "screen rise", style: { zIndex: 40 } }, this.top, this.grid, this.bottom);
     ds.el.append(this.el);
     this.io = new IntersectionObserver((ents) => {
       for (const e of ents) if (e.isIntersecting) this.loadThumb(+e.target.dataset.i);
